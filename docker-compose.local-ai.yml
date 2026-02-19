@@ -1,0 +1,35 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: digital-cats-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  local-ai-gateway:
+    build:
+      context: ./local-ai-gateway
+    container_name: digital-cats-local-ai-gateway
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "8787:8787"
+    environment:
+      OLLAMA_BASE_URL: "http://ollama:11434"
+      LOCAL_LLM_MODEL: "qwen2.5:1.5b"
+      LOCAL_LLM_KEEP_ALIVE: "30m"
+      LOCAL_ASR_MODEL: "small"
+      LOCAL_ASR_COMPUTE_TYPE: "int8"
+      LOCAL_TTS_VOICE: "zh_CN-huayan-medium"
+      LOCAL_ASR_DOWNLOAD_DIR: "/models/whisper"
+      LOCAL_TTS_DOWNLOAD_DIR: "/models/piper"
+      LOCAL_GATEWAY_CORS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+    volumes:
+      - local-ai-models:/models
+
+volumes:
+  ollama-data:
+  local-ai-models:
